@@ -72,14 +72,34 @@ multimodal-rag-agent/
 
 ## 🚀 Quick Start Guide (Plug & Play)
 
-### 1. Prerequisites
+### Option A: Docker Deployment (Recommended)
+
+Run the entire system in isolated containers with a single command:
+
+1. Clone repo and copy environment file:
+   ```bash
+   git clone https://github.com/Ahmad110505/multimodal-rag-agent.git
+   cd multimodal-rag-agent
+   cp .env.example .env
+   ```
+2. Add your API keys to `.env` (`GEMINI_API_KEY`, `QDRANT_URL`, `QDRANT_API_KEY`).
+3. Start the containers:
+   ```bash
+   docker compose up --build
+   ```
+4. Access the web interface at **`http://localhost:3000`**!
+
+---
+
+### Option B: Local Native Setup
+
+#### 1. Prerequisites
 - Node.js (v18 or higher)
 - Python 3.10+
 - Qdrant Cloud Cluster (URL & API Key)
 - Google Gemini API Key
 
-### 2. Environment Setup
-Clone the repository and copy the environment template:
+#### 2. Environment Setup
 ```bash
 git clone https://github.com/Ahmad110505/multimodal-rag-agent.git
 cd multimodal-rag-agent
@@ -95,25 +115,15 @@ PORT=3000
 PYTHON_BACKEND_URL=http://localhost:8000
 ```
 
-### 3. Install Dependencies
-Install Node.js packages:
+#### 3. Install Dependencies & Ingest Documentation
 ```bash
 npm install
 cd server && npm install && cd ..
-```
-
-Install Python backend packages:
-```bash
 pip install -r backend/requirements.txt
-```
-
-### 4. Ingest Technical Documentation
-Run the ingestion pipeline to index reference hardware manuals into Qdrant Cloud:
-```bash
 npm run ingest
 ```
 
-### 5. Launch Application
+#### 4. Launch Application
 In Terminal 1 (Python FastAPI Backend):
 ```bash
 npm run dev:backend
