@@ -26,18 +26,18 @@ def vision_node(state: AgentState) -> Dict[str, Any]:
     if not image_path or not os.path.exists(image_path):
         return {"extracted_visual_info": ""}
 
-    print(f"\n👁️  [Node: Vision Analysis] Processing '{image_path}'...")
+    print("\n[Vision Analysis] Processing image...")
     try:
         visual_summary = analyze_hardware_image(image_path, state.get("user_query", ""))
         print(f"   Visual insights preview: {visual_summary[:120]}...")
         return {"extracted_visual_info": visual_summary}
     except Exception as e:
-        print(f"⚠️ Vision analysis error: {e}")
+        print(f"[Warning] Vision analysis error: {e}")
         return {"extracted_visual_info": f"Image processing failed: {str(e)}"}
 
 def retriever_node(state: AgentState) -> Dict[str, Any]:
     """Executes hybrid Qdrant search combining text query + visual insights."""
-    print("\n🔍 [Node: Hybrid Retriever] Searching Qdrant Cloud...")
+    print("\n[Hybrid Retriever] Searching Qdrant Cloud...")
 
     # Combine text query with vision details for enhanced search
     search_query = state["user_query"]
@@ -49,12 +49,12 @@ def retriever_node(state: AgentState) -> Dict[str, Any]:
         print(f"   Retrieved {len(retrieved_chunks)} manual context passages.")
         return {"retrieved_context": retrieved_chunks}
     except Exception as e:
-        print(f"⚠️ Retrieval error: {e}")
+        print(f"[Warning] Retrieval error: {e}")
         return {"retrieved_context": []}
 
 def generator_node(state: AgentState) -> Dict[str, Any]:
     """Synthesizes context, vision insights, and user query into a detailed technician answer."""
-    print("\n🤖 [Node: Diagnostic Generator] Constructing support response...")
+    print("\n[Diagnostic Generator] Constructing support response...")
 
     context_snippets = []
     for c in state.get("retrieved_context", []):

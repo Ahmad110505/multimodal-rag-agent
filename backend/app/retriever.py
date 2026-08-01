@@ -15,10 +15,10 @@ _sparse_model = None
 def get_embedders():
     global _dense_model, _sparse_model
     if _dense_model is None:
-        print("⚡ Loading FastEmbed BAAI/bge-small-en-v1.5 dense model...")
+        print("[FastEmbed] Loading BAAI/bge-small-en-v1.5 dense model...")
         _dense_model = TextEmbedding("BAAI/bge-small-en-v1.5")
     if _sparse_model is None:
-        print("⚡ Loading FastEmbed Qdrant/bm25 sparse model...")
+        print("[FastEmbed] Loading Qdrant/bm25 sparse model...")
         _sparse_model = SparseTextEmbedding("Qdrant/bm25")
     return _dense_model, _sparse_model
 

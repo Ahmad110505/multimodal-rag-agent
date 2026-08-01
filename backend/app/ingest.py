@@ -119,25 +119,25 @@ def ingest_directory(docs_dir: str = "backend/docs_library") -> Dict[str, Any]:
     # Process PDF files
     pdf_files = glob.glob(os.path.join(docs_dir, "*.pdf"))
     for pdf in pdf_files:
-        print(f"📄 Parsing PDF manual: {os.path.basename(pdf)}")
+        print(f"[PDF] Parsing PDF manual: {os.path.basename(pdf)}")
         all_raw_docs.extend(parse_pdf_file(pdf))
 
     # Process Markdown & Text files
     md_files = glob.glob(os.path.join(docs_dir, "*.md")) + glob.glob(os.path.join(docs_dir, "*.txt"))
     for txt_file in md_files:
-        print(f"📝 Parsing technician guide: {os.path.basename(txt_file)}")
+        print(f"[MD] Parsing technician guide: {os.path.basename(txt_file)}")
         all_raw_docs.extend(parse_markdown_or_text(txt_file))
 
     if not all_raw_docs:
-        print("⚠️ No documents found to ingest!")
+        print("[WARNING] No documents found to ingest!")
         return {"status": "warning", "chunks_indexed": 0, "documents": []}
 
     # Chunk text
     chunks = chunk_document_data(all_raw_docs)
-    print(f"⚙️ Created {len(chunks)} searchable chunks across {len(set(c['document'] for c in chunks))} documents.")
+    print(f"[INFO] Created {len(chunks)} searchable chunks across {len(set(c['document'] for c in chunks))} documents.")
 
     # Embed chunks using FastEmbed
-    print("🧠 Generating Dense (bge-small-en) & Sparse (BM25) Embeddings...")
+    print("[INFO] Generating Dense (bge-small-en) & Sparse (BM25) Embeddings...")
     dense_model = TextEmbedding("BAAI/bge-small-en-v1.5")
     sparse_model = SparseTextEmbedding("Qdrant/bm25")
 
@@ -161,11 +161,11 @@ def ingest_directory(docs_dir: str = "backend/docs_library") -> Dict[str, Any]:
             )
         )
 
-    print(f"🚀 Upserting {len(points)} vector points into Qdrant Cloud...")
+    print(f"[QDRANT] Upserting {len(points)} vector points into Qdrant Cloud...")
     client.upsert(collection_name=COLLECTION_NAME, points=points)
     
     indexed_docs = list(set(c["document"] for c in chunks))
-    print(f"✅ Ingestion complete! {len(points)} chunks indexed for documents: {indexed_docs}")
+    print(f"[SUCCESS] Ingestion complete! {len(points)} chunks indexed for documents: {indexed_docs}")
     
     return {
         "status": "success",

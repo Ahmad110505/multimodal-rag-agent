@@ -40,7 +40,7 @@ def init_collection(client: QdrantClient = None) -> bool:
             "text-sparse": SparseVectorParams()
         }
     )
-    print(f"✅ Collection '{COLLECTION_NAME}' created successfully!")
+    print(f"[SUCCESS] Collection '{COLLECTION_NAME}' created successfully!")
     return True
 
 if __name__ == "__main__":

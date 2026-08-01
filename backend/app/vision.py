@@ -37,7 +37,7 @@ def analyze_hardware_image(image_path: str, user_question: str = "") -> str:
         f"User Query Context: {user_question}" if user_question else "User Query Context: Hardware component inspection"
     ]
 
-    print(f"👁️  [Vision Analysis] Processing image '{image_path}' with Gemini Vision...")
+    print(f"[Vision Analysis] Processing image '{image_path}' with Gemini Vision...")
     response = client.models.generate_content(
         model="gemini-2.5-flash",
         contents=contents
