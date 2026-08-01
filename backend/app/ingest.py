@@ -16,27 +16,8 @@ load_dotenv()
 APPLE_PDF_URL = "https://cdsassets.apple.com/live/6GJYWVAV/user/apple-tv-remote.pdf"
 
 def ensure_sample_documents(docs_dir: str):
-    """Ensures sample documentation directory exists and contains reference manuals."""
+    """Ensures sample documentation directory exists."""
     os.makedirs(docs_dir, exist_ok=True)
-    apple_pdf = os.path.join(docs_dir, "apple_tv_remote.pdf")
-    
-    # Check if legacy PDF exists in app/DB/ and copy, else download
-    legacy_pdf = os.path.join("app", "DB", "apple_tv_remote.pdf")
-    if not os.path.exists(apple_pdf):
-        if os.path.exists(legacy_pdf):
-            print("Copying existing Apple TV Remote PDF to docs library...")
-            with open(legacy_pdf, "rb") as f_in, open(apple_pdf, "wb") as f_out:
-                f_out.write(f_in.read())
-        else:
-            print(f"Downloading official Apple PDF from {APPLE_PDF_URL}...")
-            try:
-                res = requests.get(APPLE_PDF_URL, timeout=15)
-                if res.status_code == 200:
-                    with open(apple_pdf, "wb") as f:
-                        f.write(res.content)
-                    print("Download complete!")
-            except Exception as e:
-                print(f"Warning: Could not download Apple PDF: {e}")
 
 def parse_pdf_file(pdf_path: str) -> List[Dict[str, Any]]:
     """Extracts text page-by-page from a PDF document."""
