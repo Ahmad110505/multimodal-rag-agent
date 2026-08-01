@@ -11,12 +11,12 @@ QDRANT_API_KEY = os.getenv("QDRANT_API_KEY")
 COLLECTION_NAME = "hardware_manuals"
 
 def get_qdrant_client() -> QdrantClient:
-    """Returns an authenticated Qdrant client instance."""
+    """Returns an authenticated Qdrant client instance with extended HTTP timeout."""
     url = os.getenv("QDRANT_URL")
     api_key = os.getenv("QDRANT_API_KEY")
     if not url or not api_key:
         raise ValueError("Missing QDRANT_URL or QDRANT_API_KEY in environment variables!")
-    return QdrantClient(url=url, api_key=api_key)
+    return QdrantClient(url=url, api_key=api_key, timeout=120.0)
 
 def init_collection(client: QdrantClient = None) -> bool:
     """Ensures the hybrid vector collection exists in Qdrant."""

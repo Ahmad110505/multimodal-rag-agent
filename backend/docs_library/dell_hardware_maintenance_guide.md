@@ -1,35 +1,39 @@
-# Dell Official Hardware Maintenance & Diagnostic Reference Guide
+# Dell Official Hardware Maintenance & Diagnostic Reference Manual
 
-## 1. Dell PowerEdge Server & OptiPlex Desktop Diagnostic LED Codes
-### 1.1 Front Panel Diagnostic LEDs & Beep Codes
-- **Dell OptiPlex / Inspiron / Latitude Power LED Blink Patterns (Yellow/White)**:
-  - **2 Yellow, 1 White**: Processor CPU initialization fault or socket damage.
-  - **2 Yellow, 2 White**: System board, power rail (+12V/+5V/+3.3V), or BIOS corruption failure.
-  - **2 Yellow, 3 White**: System memory (RAM) detected, but memory initialization error or channel failure.
-  - **2 Yellow, 4 White**: Memory / RAM module failure. Uncorrectable ECC or rank failure.
-  - **2 Yellow, 5 White**: Real-Time Clock (RTC) power failure. Replace CR2032 coin battery on motherboard.
-  - **2 Yellow, 7 White**: Display / LCD screen failure or graphics card connection fault.
+## 1. Dell OptiPlex, Inspiron, Vostro, XPS & Latitude Diagnostic Codes
+### 1.1 Front Panel Power LED Flash Sequence Matrix (Yellow/White Pattern)
+- **1 Yellow, 1 White**: Motherboard / System Board Component Failure.
+- **2 Yellow, 1 White**: CPU Processor Initialization Failure or Socket Pin Fault.
+- **2 Yellow, 2 White**: Motherboard, Power Rail (+12V/+5V/+3.3V), or BIOS Firmware Failure.
+- **2 Yellow, 3 White**: Memory / RAM detected, but memory initialization error or channel fault.
+- **2 Yellow, 4 White**: Memory / RAM module failure. Uncorrectable ECC error or SPD chip fault.
+- **2 Yellow, 5 White**: Real-Time Clock (RTC) power failure. Replace CR2032 3V coin cell battery.
+- **2 Yellow, 6 White**: Video Card / Chipset Failure.
+- **2 Yellow, 7 White**: Display Panel / LCD screen failure or eDP cable unseated.
+- **3 Yellow, 1 White**: CMOS battery voltage low or RTC reset jumper active.
+- **3 Yellow, 2 White**: PCI / PCIe slot expansion card error.
+- **3 Yellow, 4 White**: BIOS Recovery 1 / 2 image corruption detected.
 
-### 1.2 Dell iDRAC9 Diagnostic Codes (PowerEdge R640 / R740 / R650 / R750 / R760)
+### 1.2 Dell iDRAC9 & PowerEdge Enterprise Server Diagnostic Codes
 - `UEFI0058`: Unable to initialize CPU. Check socket pins and CPU auxiliary 8-pin power headers.
 - `PWR0006`: Power Supply Unit (PSU) redundancy lost. Check input line voltage (90V-240V AC).
 - `MEM0001`: Multi-bit ECC memory error at DIMM slot location (e.g. A1, B2). Immediate replacement required.
 - `MEM0701`: Correctable memory ECC threshold exceeded. Re-seat DIMM and clean contacts.
 - `PDR1001`: Physical Disk failed or foreign array configuration detected on PERC H740P / H755 controller.
+- `FAN0001`: Cooling fan tachometer output below minimum threshold. Replace fan module.
 
 ---
 
-## 2. Dell Latitude & XPS Laptop Hardware Troubleshooting
-### 2.1 Battery & Power Delivery Diagnostics
-- **M-BIST (Motherboard Built-In Self-Test)**:
-  1. Turn off laptop, connect AC adapter.
-  2. Press and hold the `M` key and Power Button simultaneously.
-  3. M-BIST checks the system board power rails and Embedded Controller (EC). LED glows solid amber if rail failure is detected.
-- **L-BIST (LCD Built-In Self-Test)**:
-  1. Press and hold the `D` key while powering on the laptop.
-  2. The display cycles through solid Red, Green, Blue, White, and Black screens to isolate panel vs GPU faults.
+## 2. Dell Hardware Diagnostics (ePSA & Built-In Self-Tests)
+### 2.1 Dell ePSA / SupportAssist Pre-Boot System Assessment
+- Press `F12` during Dell splash screen, select `Diagnostics`.
+- **Error Codes**:
+  - `2000-0141`: No drive detected on internal SATA / NVMe interface.
+  - `2000-0142`: Hard Drive / SSD self-test short test failed.
+  - `2000-0146`: Self-test log contains previous drive errors.
+  - `2000-0151`: Smart Predictive Failure threshold exceeded on storage device.
+  - `2000-0251`: Event log full / NVRAM clear required.
 
-### 2.2 Dell ePSA / SupportAssist Pre-Boot System Assessment
-- Press `F12` during boot splash screen, select `Diagnostics`.
-- Error Code `2000-0142`: Hard Drive / SSD self-test failure.
-- Error Code `2000-0151`: Optical / NVMe drive SMART predictive failure threshold exceeded.
+### 2.2 Motherboard & LCD Built-In Self-Tests (M-BIST & L-BIST)
+- **M-BIST (Motherboard Test)**: Disconnect power, hold `M` key while powering on. LED turns amber on power rail failure.
+- **L-BIST (LCD Test)**: Hold `D` key while powering on. Displays solid colors (Red, Green, Blue, White, Black) to isolate panel vs GPU faults.

@@ -1,7 +1,8 @@
-# HP Official Hardware Maintenance & Troubleshooting Technical Reference
+# HP Official Hardware Maintenance & Troubleshooting Technical Manual
 
-## 1. HP Pavilion, EliteBook, ProBook & ZBook LED Blink Codes
-### 1.1 Caps Lock / Num Lock LED Blink Diagnostic Patterns
+## 1. HP Pavilion, EliteBook, ProBook, ZBook & OMEN LED Blink Codes
+### 1.1 Caps Lock / Num Lock LED Blink Diagnostic Sequences
+- **2 Long Blinks, 2 Short Blinks (2.2)**: BIOS corrupted or image hash check failed.
 - **3 Long Blinks, 2 Short Blinks (3.2)**: Memory / RAM initialization module failure. Re-seat or replace SODIMM module.
 - **3 Long Blinks, 3 Short Blinks (3.3)**: Graphics / dGPU hardware failure or display interface timeout.
 - **3 Long Blinks, 4 Short Blinks (3.4)**: System board thermal sensor trigger or power supply VRM rail failure.

@@ -1,161 +1,1212 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Multimodal Hardware Diagnostics Agent</title>
-  <meta name="description" content="AI-powered Multimodal Hardware Diagnostics Agent with LangGraph, Qdrant Hybrid Vector Search, and Gemini Vision.">
-  
-  <!-- Google Fonts & Icons -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
-  
-  <!-- CSS Stylesheet -->
-  <link rel="stylesheet" href="css/styles.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Laptop Hardware Diagnostic Assistant</title>
+    <!-- Google Fonts: Plus Jakarta Sans, Outfit, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-sidebar: #17181c;
+            --bg-main: #212328;
+            --bg-input: #2f3136;
+            --bg-card: #2b2d33;
+            --bg-card-hover: #363840;
+            --primary: #10a37f;
+            --primary-hover: #1a7f64;
+            --accent-cyan: #38bdf8;
+            --accent-purple: #c084fc;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --text-main: #ececf1;
+            --text-muted: #8e8ea0;
+            --border-color: rgba(255, 255, 255, 0.08);
+            --radius-sm: 8px;
+            --radius-md: 12px;
+            --radius-lg: 18px;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+            --font-heading: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+
+        /* ChatGPT Left Sidebar */
+        aside.sidebar {
+            width: 280px;
+            background-color: var(--bg-sidebar);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            padding: 1rem;
+            gap: 1rem;
+            flex-shrink: 0;
+            z-index: 100;
+        }
+
+        .new-chat-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.2s ease;
+        }
+
+        .new-chat-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .sidebar-section-title {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 0.5rem;
+        }
+
+        .filter-box {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 0.85rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .filter-group label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        select, input[type="password"], input[type="text"] {
+            background: var(--bg-main);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.6rem 0.85rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+        }
+
+        .history-list {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .history-item {
+            padding: 0.65rem 0.85rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.83rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: all 0.2s ease;
+        }
+
+        .history-item:hover, .history-item.active {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--text-main);
+        }
+
+        .sidebar-footer {
+            border-top: 1px solid var(--border-color);
+            padding-top: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--primary), var(--accent-cyan));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+
+        main.chat-workspace {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: relative;
+            background-color: var(--bg-main);
+        }
+
+        header.chat-header {
+            padding: 0.9rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(33, 35, 40, 0.8);
+            backdrop-filter: blur(10px);
+        }
+
+        .model-selector-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            padding: 0.4rem 0.85rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .btn-settings {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.45rem 0.85rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-settings:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--primary);
+        }
+
+        .chat-thread {
+            flex: 1;
+            overflow-y: auto;
+            padding: 2rem 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .messages-wrapper {
+            max-width: 850px;
+            width: 100%;
+            padding: 0 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .empty-landing {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 4rem 1rem 2rem 1rem;
+            gap: 1.5rem;
+        }
+
+        .empty-title {
+            font-family: var(--font-heading);
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            color: var(--text-main);
+        }
+
+        .empty-subtitle {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            max-width: 520px;
+            line-height: 1.6;
+        }
+
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.85rem;
+            max-width: 650px;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .suggestion-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            text-align: left;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            transition: all 0.2s ease;
+        }
+
+        .suggestion-card:hover {
+            border-color: var(--primary);
+            background: rgba(16, 163, 127, 0.08);
+            transform: translateY(-1px);
+        }
+
+        .message-row {
+            display: flex;
+            gap: 1.25rem;
+            animation: fadeIn 0.3s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .msg-icon.user { background: #5436da; color: #fff; }
+        .msg-icon.assistant { background: var(--primary); color: #fff; }
+
+        .msg-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+
+        .msg-author {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .user-attached-img {
+            max-width: 280px;
+            max-height: 200px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+            object-fit: cover;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s ease;
+        }
+
+        .user-attached-img:hover { transform: scale(1.02); }
+
+        .safety-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.85rem;
+            border-radius: var(--radius-sm);
+            font-weight: 700;
+            font-size: 0.82rem;
+            width: fit-content;
+        }
+
+        .safety-pill.user-safe { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--accent-emerald); }
+        .safety-pill.technician-disassembly { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.3); color: var(--accent-amber); }
+        .safety-pill.electrical-measurement { background: rgba(244, 63, 94, 0.15); border: 1px solid rgba(244, 63, 94, 0.3); color: var(--accent-rose); }
+
+        .markdown-text {
+            white-space: pre-wrap;
+            color: var(--text-main);
+        }
+
+        .cited-pages-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .cited-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            padding: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+            transition: all 0.2s ease;
+        }
+
+        .cited-card:hover { border-color: var(--accent-cyan); background: var(--bg-card-hover); }
+
+        .cited-title {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .btn-schematic {
+            background: rgba(56, 189, 248, 0.12);
+            color: var(--accent-cyan);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 0.45rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            margin-top: 0.3rem;
+        }
+
+        .btn-schematic:hover { background: var(--accent-cyan); color: #000; }
+
+        .input-container {
+            max-width: 850px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 0 1.5rem 1.5rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .image-preview-badge {
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(56, 189, 248, 0.08);
+            border: 1px solid rgba(56, 189, 248, 0.25);
+            padding: 0.5rem 0.85rem;
+            border-radius: var(--radius-md);
+            width: fit-content;
+        }
+
+        .preview-thumb {
+            width: 38px;
+            height: 38px;
+            border-radius: 6px;
+            object-fit: cover;
+            border: 1px solid var(--border-color);
+        }
+
+        .chat-input-box {
+            background: var(--bg-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 0.85rem 1.2rem;
+            display: flex;
+            align-items: flex-end;
+            gap: 0.6rem;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.25);
+            transition: border-color 0.2s ease;
+        }
+
+        .chat-input-box:focus-within { border-color: var(--primary); }
+
+        textarea {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 0.95rem;
+            outline: none;
+            resize: none;
+            max-height: 150px;
+            min-height: 24px;
+            line-height: 1.5;
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.35rem;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover { color: var(--text-main); background: rgba(255, 255, 255, 0.08); }
+
+        .send-btn {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover { background: var(--primary-hover); }
+
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            max-width: 620px;
+            width: 100%;
+            max-height: 90vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            overflow-y: auto;
+        }
+
+        .btn-save-key {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            font-size: 0.88rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: background 0.2s ease;
+            margin-top: 0.5rem;
+        }
+
+        .btn-save-key:hover { background: var(--primary-hover); }
+
+        .camera-viewport {
+            position: relative;
+            background: #000;
+            width: 100%;
+            height: 380px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        video#webcam-video { width: 100%; height: 100%; object-fit: cover; }
+
+        .camera-crosshair {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border: 2px dashed rgba(56, 189, 248, 0.6);
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        .btn-capture {
+            background: var(--primary);
+            color: #fff;
+            border: none;
+            padding: 0.75rem 1.75rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .typing-dots { display: inline-flex; gap: 4px; }
+        .typing-dots span {
+            width: 6px;
+            height: 6px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: blink 1.4s infinite ease-in-out both;
+        }
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+        @keyframes blink { 0%, 80%, 100% { transform: scale(0); } 40% { transform: scale(1); } }
+    </style>
 </head>
 <body>
 
-  <!-- App Header -->
-  <header class="app-header">
-    <div class="brand-container">
-      <div class="brand-logo">
-        <svg viewBox="0 0 24 24">
-          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-        </svg>
-      </div>
-      <div>
-        <h1 class="brand-title">Multimodal Hardware Agent</h1>
-      </div>
-    </div>
+    <!-- Sidebar (Left) -->
+    <aside class="sidebar">
+        <button class="new-chat-btn" onclick="startNewChat()">
+            <span style="display: flex; align-items: center; gap: 0.5rem;"><i data-lucide="plus"></i> New Diagnostic</span>
+            <i data-lucide="edit-3" style="width: 16px;"></i>
+        </button>
 
-    <div class="header-badges">
-      <div class="badge">
-        <div class="dot-online" id="statusDot"></div>
-        <span id="statusText">System Ready</span>
-      </div>
-      <div class="badge" id="docsBadge">
-        <span id="docsCount">3 Manuals Indexed</span>
-      </div>
-    </div>
-  </header>
+        <div class="sidebar-section-title">Diagnostic Scope & Filters</div>
+        <div class="filter-box">
+            <div class="filter-group">
+                <label>Verified Laptop Model</label>
+                <select id="select-model">
+                    <option value="">Auto-Detect / All Models</option>
+                    <option value="Dell Inspiron 15 3552">Dell Inspiron 15 3552 (Official Manual)</option>
+                    <option value="Dell Latitude E6410">Dell Latitude E6410 (Official Manual)</option>
+                    <option value="Dell Laptop Hardware Guide">Dell Laptop Hardware Maintenance</option>
+                    <option value="Apple MacBook Pro 16">Apple MacBook Pro 16</option>
+                    <option value="HP EliteBook Guide">HP EliteBook 840 Series</option>
+                    <option value="ASUS Laptop Guide">ASUS Laptop Guide</option>
+                </select>
+            </div>
 
-  <!-- Main Canvas Layout -->
-  <div class="app-layout">
-    
-    <!-- Chat Canvas & Input Hub -->
-    <main class="chat-canvas">
-      
-      <!-- Messages Stream -->
-      <div class="messages-container" id="messagesContainer">
-        
-        <!-- Welcome Message -->
-        <div class="message-card bot">
-          <div class="avatar bot">⚡</div>
-          <div class="message-bubble">
-            <h3>Welcome to Multimodal Hardware Diagnostics Agent!</h3>
-            <p>I am your hardware technician assistant. I can analyze photos of motherboard components, remote controls, server rack status LEDs, or answer questions directly from our technical documentation library.</p>
-            <br>
-            <p><strong>Try:</strong> Upload a photo of a hardware component or ask a diagnostic question below!</p>
-          </div>
+            <div class="filter-group">
+                <label>Hardware Component</label>
+                <select id="select-component">
+                    <option value="All">All Subsystems</option>
+                    <option value="Power">Power & AC Adapter</option>
+                    <option value="Battery">Battery & Charging</option>
+                    <option value="Display">Display & LCD Cable</option>
+                    <option value="Thermal">Cooling Fan & Overheating</option>
+                    <option value="Memory">RAM & SO-DIMM</option>
+                    <option value="Storage">SSD / NVMe Drive</option>
+                    <option value="Keyboard">Keyboard & Backlight</option>
+                    <option value="Motherboard">Motherboard & Power Rails</option>
+                </select>
+            </div>
         </div>
 
-      </div>
+        <div class="sidebar-section-title">Recent Diagnostics</div>
+        <div class="history-list">
+            <div class="history-item active">
+                <i data-lucide="message-square" style="width: 14px;"></i> Dell Inspiron Power Diagnostic
+            </div>
+            <div class="history-item">
+                <i data-lucide="message-square" style="width: 14px;"></i> Latitude E6410 Battery LED
+            </div>
+            <div class="history-item">
+                <i data-lucide="message-square" style="width: 14px;"></i> MacBook Pro Display Backlight
+            </div>
+        </div>
 
-      <!-- Multimodal Input Hub -->
-      <div class="input-hub-container">
+        <div class="sidebar-footer">
+            <div class="avatar">HD</div>
+            <div style="display: flex; flex-direction: column;">
+                <span style="font-size: 0.85rem; font-weight: 700;">Hardware Diagnostic AI</span>
+                <span style="font-size: 0.72rem; color: var(--primary);">Multi-Provider RAG + Vision</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Chat Workspace -->
+    <main class="chat-workspace">
         
-        <div class="drop-zone" id="dropZone">
-          
-          <!-- Image Attachment Strip -->
-          <div class="attachment-strip" id="attachmentStrip"></div>
-
-          <form id="queryForm" class="input-form-row">
+        <header class="chat-header">
+            <div class="model-selector-pill">
+                <i data-lucide="cpu" style="color: var(--primary); width: 18px;"></i>
+                <span id="header-provider-label">Laptop Diagnostic Engine (Gemini)</span>
+            </div>
             
-            <!-- File Upload Button -->
-            <button type="button" class="btn-icon" id="attachBtn" title="Attach Hardware Photo or Document">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/>
-              </svg>
+            <button class="btn-settings" onclick="openSettingsModal()">
+                <i data-lucide="settings" style="width: 16px;"></i> System Settings
             </button>
-            <input type="file" id="fileInput" accept="image/*,.pdf,.md,.txt" style="display: none;">
+        </header>
 
-            <!-- Text Prompt Input -->
-            <textarea 
-              id="userInput" 
-              class="input-textarea" 
-              placeholder="Ask a technical question or describe your hardware issue..." 
-              rows="1"
-              required
-            ></textarea>
+        <div class="chat-thread" id="chat-thread">
+            <div class="messages-wrapper" id="messages-wrapper">
+                
+                <!-- ChatGPT Empty State Landing -->
+                <div class="empty-landing" id="empty-landing">
+                    <div class="empty-title"># How can I help diagnose your laptop?</div>
+                    <div class="empty-subtitle">I analyze laptop hardware images, service documentation, diagnostic symptoms, empirical measurements, and repair procedures.</div>
+                    
+                    <div class="suggestion-grid">
+                        <div class="suggestion-card" onclick="sendPreset('Dell Inspiron 15 3552', 'Power', 'Diagnose a Dell Inspiron 15 that won\'t power on')">
+                            <strong>🔌 Diagnose a laptop that won't power on</strong>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Inspect adapter input, DC jack, and main power rail...</span>
+                        </div>
+                        <div class="suggestion-card" onclick="sendPreset('Dell Latitude E6410', 'Battery', 'Help me diagnose a battery charging problem')">
+                            <strong>🔋 Help me diagnose a charging problem</strong>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Check battery LED blink code and charging IC...</span>
+                        </div>
+                        <div class="suggestion-card" onclick="openCameraModal()">
+                            <strong>📷 Analyze a motherboard photo</strong>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Snap a live photo of PCB components or damage...</span>
+                        </div>
+                        <div class="suggestion-card" onclick="sendPreset('Dell Inspiron 15 3552', 'Motherboard', 'Find the correct test procedure for this model')">
+                            <strong>📄 Find test procedure for this model</strong>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Retrieve verified official PDF service manual pages...</span>
+                        </div>
+                    </div>
+                </div>
 
-            <!-- Submit Button -->
-            <button type="submit" class="btn-submit" id="sendBtn" title="Send Inquiry">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="22" y1="2" x2="11" y2="13"></line>
-                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-              </svg>
-            </button>
-
-          </form>
+            </div>
         </div>
 
-        <!-- Quick Prompt Chips -->
-        <div class="quick-chips">
-          <button type="button" class="chip" data-prompt="How do I troubleshoot motherboard beep code 1 long 2 short?">🔊 Motherboard Beep Codes</button>
-          <button type="button" class="chip" data-prompt="How do I pair or charge an Apple TV Siri Remote?">📺 Apple Remote Pairing</button>
-          <button type="button" class="chip" data-prompt="What does a solid amber SYST LED mean on a Cisco switch?">🔴 Cisco Switch SYST LED</button>
-          <button type="button" class="chip" data-prompt="How do I clear CMOS on a PC motherboard?">⚡ Clear CMOS Reset</button>
-        </div>
+        <!-- Floating Prompt Command Bar -->
+        <div class="input-container">
+            
+            <div id="image-preview-badge" class="image-preview-badge">
+                <img id="preview-thumb-img" class="preview-thumb" src="" alt="Thumbnail">
+                <div style="display: flex; flex-direction: column;">
+                    <span id="preview-filename" style="font-size: 0.8rem; font-weight: 600; color: var(--text-main);"></span>
+                    <span style="font-size: 0.7rem; color: var(--accent-cyan);">Ready for Hardware Vision Analysis</span>
+                </div>
+                <button onclick="removeAttachedImage()" style="background: none; border: none; color: var(--text-muted); cursor: pointer; margin-left: 0.5rem;"><i data-lucide="x" style="width: 16px;"></i></button>
+            </div>
 
-      </div>
+            <div class="chat-input-box">
+                <button class="icon-btn" title="Open Live Camera Viewfinder" onclick="openCameraModal()">
+                    <i data-lucide="camera"></i>
+                </button>
+                
+                <button class="icon-btn" title="Attach Hardware Photo" onclick="document.getElementById('file-input').click()">
+                    <i data-lucide="paperclip"></i>
+                </button>
+                <input type="file" id="file-input" accept="image/*" style="display: none;" onchange="handleFileSelected(event)">
+
+                <textarea id="prompt-input" placeholder="Describe a laptop symptom, ask a diagnostic question, or type measurements..." rows="1" onkeydown="handleKeyDown(event)"></textarea>
+
+                <button class="send-btn" id="send-btn" onclick="submitMessage()">
+                    <i data-lucide="arrow-up" style="width: 18px;"></i>
+                </button>
+            </div>
+        </div>
 
     </main>
 
-    <!-- Context & Retrieval Inspection Drawer -->
-    <aside class="context-drawer" id="contextDrawer">
-      
-      <div class="drawer-header">
-        <h3 class="drawer-title">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          Retrieval Inspection
-        </h3>
-      </div>
+    <!-- FULL MULTI-PROVIDER SYSTEM SETTINGS MODAL -->
+    <div id="settings-modal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--accent-cyan); display: flex; align-items: center; gap: 0.5rem;">
+                    <i data-lucide="settings"></i> System & Multi-Provider API Settings
+                </h4>
+                <button onclick="closeSettingsModal()" style="background: none; border: none; color: var(--text-muted); cursor: pointer;"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="filter-group">
+                    <label>Active AI Provider</label>
+                    <select id="setting-provider">
+                        <option value="gemini">Google Gemini (Gemini 2.5 Flash / 1.5 Pro)</option>
+                        <option value="openai">OpenAI (GPT-4o / GPT-4o Mini)</option>
+                        <option value="anthropic">Anthropic (Claude 3.5 Sonnet / Haiku)</option>
+                        <option value="groq">Groq (Llama 3.3 70B / Llama 3.2 Vision)</option>
+                    </select>
+                </div>
 
-      <!-- Gemini Vision Insights Section -->
-      <div class="drawer-section">
-        <div class="drawer-section-title">👁️ Gemini Vision Analysis</div>
-        <div id="visionInsightsPanel" class="chunk-snippet">
-          No hardware photo uploaded for current query.
+                <div class="filter-group">
+                    <label>1. Google Gemini API Key</label>
+                    <input type="password" id="input-gemini-key" placeholder="Enter Gemini API Key (AIzaSy...)">
+                    <span id="gemini-key-status" style="font-size: 0.72rem; color: var(--text-muted);">Status...</span>
+                </div>
+
+                <div class="filter-group">
+                    <label>2. OpenAI API Key</label>
+                    <input type="password" id="input-openai-key" placeholder="Enter OpenAI API Key (sk-...)">
+                    <span id="openai-key-status" style="font-size: 0.72rem; color: var(--text-muted);">Status...</span>
+                </div>
+
+                <div class="filter-group">
+                    <label>3. Anthropic API Key</label>
+                    <input type="password" id="input-anthropic-key" placeholder="Enter Anthropic API Key (sk-ant-...)">
+                    <span id="anthropic-key-status" style="font-size: 0.72rem; color: var(--text-muted);">Status...</span>
+                </div>
+
+                <div class="filter-group">
+                    <label>4. Groq API Key</label>
+                    <input type="password" id="input-groq-key" placeholder="Enter Groq API Key (gsk_...)">
+                    <span id="groq-key-status" style="font-size: 0.72rem; color: var(--text-muted);">Status...</span>
+                </div>
+
+                <div class="filter-group" style="border-top: 1px solid var(--border-color); padding-top: 0.8rem;">
+                    <label>5. Qdrant Vector Cluster URL & Key</label>
+                    <input type="text" id="input-qdrant-url" placeholder="https://xxx.qdrant.tech:6333" style="margin-bottom: 0.4rem;">
+                    <input type="password" id="input-qdrant-key" placeholder="Enter Qdrant API Key">
+                </div>
+
+                <button class="btn-save-key" onclick="saveApiKey()">
+                    <i data-lucide="save"></i> Save Provider Credentials
+                </button>
+            </div>
         </div>
-      </div>
+    </div>
 
-      <!-- Qdrant Context Chunks Section -->
-      <div class="drawer-section">
-        <div class="drawer-section-title">🔍 Retrieved Document Chunks</div>
-        <div id="sourcesPanel">
-          <p class="chunk-snippet">Retrieved technical passages will appear here after asking a question.</p>
+    <!-- LIVE CAMERA MODAL -->
+    <div id="camera-modal" class="modal-backdrop">
+        <div class="modal-box" style="max-width: 700px;">
+            <div class="modal-header">
+                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--accent-cyan); display: flex; align-items: center; gap: 0.5rem;">
+                    <i data-lucide="camera"></i> Live Hardware Viewfinder
+                </h4>
+                <button onclick="closeCameraModal()" style="background: none; border: none; color: var(--text-muted); cursor: pointer;"><i data-lucide="x"></i></button>
+            </div>
+            <div class="camera-viewport">
+                <video id="webcam-video" autoplay playsinline muted></video>
+                <div class="camera-crosshair"></div>
+            </div>
+            <div style="padding: 1rem; display: flex; justify-content: center; background: var(--bg-sidebar);">
+                <button class="btn-capture" onclick="capturePhotoFromCamera()">
+                    <i data-lucide="aperture"></i> Capture Hardware Photo
+                </button>
+            </div>
         </div>
-      </div>
+    </div>
 
-      <!-- Quick Upload Manual Section -->
-      <div class="drawer-section">
-        <div class="drawer-section-title">📚 Documentation Library</div>
-        <button type="button" class="chip" id="uploadManualBtn" style="width: 100%; text-align: center; margin-top: 5px;">
-          + Upload New Manual (PDF / MD)
-        </button>
-        <input type="file" id="manualFileInput" accept=".pdf,.md,.txt" style="display: none;">
-      </div>
+    <!-- LIGHTBOX MODAL -->
+    <div id="lightbox-modal" class="modal-backdrop" onclick="closeLightbox(event)">
+        <div class="modal-box" style="max-width: 950px;" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h4 id="lightbox-title" style="font-size: 0.95rem; color: var(--accent-cyan); font-weight: 700;">Rendered Image Preview</h4>
+                <button onclick="closeLightboxDirect()" style="background: none; border: none; color: var(--text-muted); cursor: pointer;"><i data-lucide="x"></i></button>
+            </div>
+            <div class="lightbox-body" style="padding: 1.5rem; background: #000; display: flex; justify-content: center;">
+                <img id="lightbox-img-src" src="" alt="Image Preview" style="max-width: 100%; border-radius: var(--radius-sm);">
+            </div>
+        </div>
+    </div>
 
-    </aside>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            
+            const tx = document.getElementById('prompt-input');
+            tx.addEventListener('input', () => {
+                tx.style.height = 'auto';
+                tx.style.height = (tx.scrollHeight) + 'px';
+            });
+            fetchSettings();
+        });
 
-  </div>
+        let selectedImageFile = null;
+        let selectedImageDataUrl = null;
+        let mediaStream = null;
+        let currentCaseId = 'AF-2026-00001';
 
-  <!-- JavaScript Modules -->
-  <script src="js/sse.js"></script>
-  <script src="js/app.js"></script>
+        async function fetchSettings() {
+            try {
+                const res = await fetch('/api/settings');
+                const data = await res.json();
+                
+                document.getElementById('setting-provider').value = data.llm_provider || 'gemini';
+                
+                const pName = (data.llm_provider || 'gemini').toUpperCase();
+                document.getElementById('header-provider-label').innerText = `Laptop Diagnostic Engine (${pName})`;
+
+                const gSpan = document.getElementById('gemini-key-status');
+                gSpan.innerText = data.gemini_api_key_configured ? `Key: ${data.masked_gemini_key}` : `Not configured`;
+                gSpan.style.color = data.gemini_api_key_configured ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+
+                const oSpan = document.getElementById('openai-key-status');
+                oSpan.innerText = data.openai_api_key_configured ? `Key: ${data.masked_openai_key}` : `Not configured`;
+                oSpan.style.color = data.openai_api_key_configured ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+
+                const aSpan = document.getElementById('anthropic-key-status');
+                aSpan.innerText = data.anthropic_api_key_configured ? `Key: ${data.masked_anthropic_key}` : `Not configured`;
+                aSpan.style.color = data.anthropic_api_key_configured ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+
+                const rSpan = document.getElementById('groq-key-status');
+                rSpan.innerText = data.groq_api_key_configured ? `Key: ${data.masked_groq_key}` : `Not configured`;
+                rSpan.style.color = data.groq_api_key_configured ? 'var(--accent-emerald)' : 'var(--accent-amber)';
+            } catch (err) {
+                console.error(err);
+            }
+        }
+
+        function openSettingsModal() {
+            document.getElementById('settings-modal').style.display = 'flex';
+            fetchSettings();
+            lucide.createIcons();
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settings-modal').style.display = 'none';
+        }
+
+        async function saveApiKey() {
+            const provider = document.getElementById('setting-provider').value;
+            const gemini = document.getElementById('input-gemini-key').value.trim();
+            const openai = document.getElementById('input-openai-key').value.trim();
+            const anthropic = document.getElementById('input-anthropic-key').value.trim();
+            const groq = document.getElementById('input-groq-key').value.trim();
+            const qUrl = document.getElementById('input-qdrant-url').value.trim();
+            const qKey = document.getElementById('input-qdrant-key').value.trim();
+
+            try {
+                const res = await fetch('/api/settings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        llm_provider: provider,
+                        gemini_api_key: gemini,
+                        openai_api_key: openai,
+                        anthropic_api_key: anthropic,
+                        groq_api_key: groq,
+                        qdrant_url: qUrl,
+                        qdrant_api_key: qKey
+                    })
+                });
+                const data = await res.json();
+                alert(data.message);
+                
+                document.getElementById('input-gemini-key').value = '';
+                document.getElementById('input-openai-key').value = '';
+                document.getElementById('input-anthropic-key').value = '';
+                document.getElementById('input-groq-key').value = '';
+                document.getElementById('input-qdrant-url').value = '';
+                document.getElementById('input-qdrant-key').value = '';
+                
+                closeSettingsModal();
+                fetchSettings();
+            } catch (err) {
+                alert('Error saving credentials: ' + err.message);
+            }
+        }
+
+        async function openCameraModal() {
+            const modal = document.getElementById('camera-modal');
+            const video = document.getElementById('webcam-video');
+
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 } }
+                });
+                video.srcObject = mediaStream;
+                modal.style.display = 'flex';
+                lucide.createIcons();
+            } catch (err) {
+                alert('Camera Access Error: ' + err.message);
+            }
+        }
+
+        function closeCameraModal() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => track.stop());
+                mediaStream = null;
+            }
+            document.getElementById('camera-modal').style.display = 'none';
+        }
+
+        function capturePhotoFromCamera() {
+            const video = document.getElementById('webcam-video');
+            const canvas = document.createElement('canvas');
+            canvas.width = video.videoWidth || 640;
+            canvas.height = video.videoHeight || 480;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            selectedImageDataUrl = canvas.toDataURL('image/png');
+
+            canvas.toBlob(blob => {
+                const filename = `live_camera_capture_${Date.now()}.png`;
+                selectedImageFile = new File([blob], filename, { type: 'image/png' });
+                
+                showImagePreview(selectedImageDataUrl, filename);
+                closeCameraModal();
+            }, 'image/png');
+        }
+
+        function handleFileSelected(e) {
+            const file = e.target.files[0];
+            if (file) {
+                selectedImageFile = file;
+                if (file.type.startsWith('image/')) {
+                    const reader = new FileReader();
+                    reader.onload = (evt) => {
+                        selectedImageDataUrl = evt.target.result;
+                        showImagePreview(selectedImageDataUrl, file.name);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            }
+        }
+
+        function showImagePreview(dataUrl, name) {
+            document.getElementById('preview-thumb-img').src = dataUrl;
+            document.getElementById('preview-filename').innerText = name;
+            document.getElementById('image-preview-badge').style.display = 'flex';
+            lucide.createIcons();
+        }
+
+        function removeAttachedImage() {
+            selectedImageFile = null;
+            selectedImageDataUrl = null;
+            document.getElementById('image-preview-badge').style.display = 'none';
+        }
+
+        function startNewChat() {
+            const wrapper = document.getElementById('messages-wrapper');
+            wrapper.innerHTML = `
+                <div class="empty-landing" id="empty-landing">
+                    <div class="empty-title"># How can I help diagnose your laptop?</div>
+                    <div class="empty-subtitle">I analyze laptop hardware images, service documentation, diagnostic symptoms, empirical measurements, and repair procedures.</div>
+                    
+                    <div class="suggestion-grid">
+                        <div class="suggestion-card" onclick="sendPreset('Dell Inspiron 15 3552', 'Power', 'Diagnose a Dell Inspiron 15 that won\'t power on')">
+                            <strong>🔌 Diagnose a laptop that won't power on</strong>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Inspect adapter input, DC jack, and main power rail...</span>
+                        </div>
+                        <div class="suggestion-card" onclick="sendPreset('Dell Latitude E6410', 'Battery', 'Help me diagnose a battery charging problem')">
+                            <strong>🔋 Help me diagnose a charging problem</strong>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Check battery LED blink code and charging IC...</span>
+                        </div>
+                        <div class="suggestion-card" onclick="openCameraModal()">
+                            <strong>📷 Analyze a motherboard photo</strong>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Snap a live photo of PCB components or damage...</span>
+                        </div>
+                        <div class="suggestion-card" onclick="sendPreset('Dell Inspiron 15 3552', 'Motherboard', 'Find the correct test procedure for this model')">
+                            <strong>📄 Find test procedure for this model</strong>
+                            <span style="font-size: 0.75rem; color: var(--text-muted);">Retrieve verified official PDF service manual pages...</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                submitMessage();
+            }
+        }
+
+        function sendPreset(model, comp, query) {
+            if (document.getElementById('empty-landing')) {
+                document.getElementById('empty-landing').remove();
+            }
+            document.getElementById('select-model').value = model;
+            document.getElementById('select-component').value = comp;
+            document.getElementById('prompt-input').value = query;
+            submitMessage();
+        }
+
+        async function submitMessage() {
+            const tx = document.getElementById('prompt-input');
+            const query = tx.value.trim();
+            if (!query && !selectedImageFile) return;
+
+            if (document.getElementById('empty-landing')) {
+                document.getElementById('empty-landing').remove();
+            }
+
+            const model = document.getElementById('select-model').value;
+            const component = document.getElementById('select-component').value;
+            const wrapper = document.getElementById('messages-wrapper');
+
+            let userImgHtml = '';
+            if (selectedImageDataUrl) {
+                userImgHtml = `<img src="${selectedImageDataUrl}" class="user-attached-img" onclick="openLightbox('Captured Photo', 1, '${selectedImageDataUrl}')" alt="Attached Photo">`;
+            }
+
+            const userRow = document.createElement('div');
+            userRow.className = 'message-row';
+            userRow.innerHTML = `
+                <div class="msg-icon user"><i data-lucide="user" style="width: 18px;"></i></div>
+                <div class="msg-body">
+                    <div class="msg-author">You</div>
+                    <div class="markdown-text">${escapeHtml(query)}</div>
+                    ${userImgHtml}
+                </div>
+            `;
+            wrapper.appendChild(userRow);
+
+            tx.value = '';
+            tx.style.height = 'auto';
+            const imgToUpload = selectedImageFile;
+            removeAttachedImage();
+
+            const loadingRow = document.createElement('div');
+            loadingRow.className = 'message-row';
+            loadingRow.id = 'loading-row';
+            loadingRow.innerHTML = `
+                <div class="msg-icon assistant"><i data-lucide="bot" style="width: 18px;"></i></div>
+                <div class="msg-body">
+                    <div class="msg-author">Laptop Repair Assistant</div>
+                    <div class="typing-dots"><span></span><span></span><span></span></div>
+                </div>
+            `;
+            wrapper.appendChild(loadingRow);
+
+            const thread = document.getElementById('chat-thread');
+            thread.scrollTop = thread.scrollHeight;
+            lucide.createIcons();
+
+            const formData = new FormData();
+            formData.append('user_query', query || 'Analyze attached laptop hardware.');
+            formData.append('case_id', currentCaseId);
+            if (model) formData.append('selected_model', model);
+            if (component) formData.append('selected_component', component);
+            if (imgToUpload) formData.append('image', imgToUpload);
+
+            try {
+                const res = await fetch('/api/query', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+
+                document.getElementById('loading-row').remove();
+
+                const assistantRow = document.createElement('div');
+                assistantRow.className = 'message-row';
+
+                const safetySummary = data.safety_level || 'USER-SAFE TROUBLESHOOTING';
+                const safetyClass = safetySummary.includes('CRITICAL') ? 'electrical-measurement' :
+                                   safetySummary.includes('TECHNICIAN') ? 'technician-disassembly' : 'user-safe';
+
+                let citedCardsHtml = '';
+                if (data.sources_retrieved && data.sources_retrieved.length > 0) {
+                    citedCardsHtml = `
+                        <div style="font-size: 0.8rem; font-weight: 700; color: var(--text-muted); margin-top: 0.8rem;">CITED OFFICIAL MANUAL PAGES:</div>
+                        <div class="cited-pages-row">
+                            ${data.sources_retrieved.map(s => `
+                                <div class="cited-card">
+                                    <div class="cited-title">📄 ${s.source_pdf}</div>
+                                    <div style="font-size: 0.75rem; color: var(--text-muted);">Page ${s.page_number} | ${s.component}</div>
+                                    <button class="btn-schematic" onclick="openLightbox('${s.source_pdf}', ${s.page_number}, '${s.image_url}')">
+                                        <i data-lucide="zoom-in" style="width: 14px;"></i> View Rendered Diagram
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                assistantRow.innerHTML = `
+                    <div class="msg-icon assistant"><i data-lucide="bot" style="width: 18px;"></i></div>
+                    <div class="msg-body">
+                        <div class="msg-author">Laptop Repair Assistant</div>
+                        <div class="safety-pill ${safetyClass}">
+                            <i data-lucide="shield-alert" style="width: 14px;"></i> ${safetySummary}
+                        </div>
+                        <div class="markdown-text">${escapeHtml(data.answer || 'No diagnostic output generated.')}</div>
+                        ${citedCardsHtml}
+                    </div>
+                `;
+
+                wrapper.appendChild(assistantRow);
+                thread.scrollTop = thread.scrollHeight;
+                lucide.createIcons();
+
+            } catch (err) {
+                document.getElementById('loading-row').remove();
+                alert('Diagnostic error: ' + err.message);
+            }
+        }
+
+        function openLightbox(docName, pageNum, imgUrl) {
+            document.getElementById('lightbox-title').innerText = `${docName} (Page ${pageNum})`;
+            document.getElementById('lightbox-img-src').src = imgUrl;
+            document.getElementById('lightbox-modal').style.display = 'flex';
+        }
+
+        function closeLightbox(e) { document.getElementById('lightbox-modal').style.display = 'none'; }
+        function closeLightboxDirect() { document.getElementById('lightbox-modal').style.display = 'none'; }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
 </body>
 </html>

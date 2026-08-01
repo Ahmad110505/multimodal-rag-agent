@@ -1,14 +1,15 @@
 import os
-from typing import List, Dict, Any
+import sys
+from typing import List, Dict, Any, Optional
 from dotenv import load_dotenv
 from fastembed import TextEmbedding, SparseTextEmbedding
 from qdrant_client import models
-from qdrant_client.models import SparseVector
+from qdrant_client.models import SparseVector, FieldCondition, MatchValue, Filter
+
 from backend.app.qdrant_client import get_qdrant_client, COLLECTION_NAME
 
 load_dotenv()
 
-# Global FastEmbed model instances (lazy initialized for performance)
 _dense_model = None
 _sparse_model = None
 
@@ -22,19 +23,28 @@ def get_embedders():
         _sparse_model = SparseTextEmbedding("Qdrant/bm25")
     return _dense_model, _sparse_model
 
-def hybrid_retrieve(query_text: str, top_k: int = 4) -> List[Dict[str, Any]]:
-    """
-    Performs hybrid vector search combining Dense Semantic Embeddings + Sparse BM25 Keywords
-    fused via Reciprocal Rank Fusion (RRF) on Qdrant Cloud.
-    """
+def parent_child_retrieve(
+    query_text: str,
+    manufacturer_filter: Optional[str] = None,
+    model_filter: Optional[str] = None,
+    component_filter: Optional[str] = None,
+    top_k: int = 4
+) -> List[Dict[str, Any]]:
+    """Parent-Child hybrid search returning full un-truncated page text and rendered page image URLs."""
     client = get_qdrant_client()
     dense_model, sparse_model = get_embedders()
 
-    # Generate dense and sparse query vectors
     dense_vec = list(dense_model.embed([query_text]))[0]
     sparse_vec = list(sparse_model.embed([query_text]))[0]
 
-    # Qdrant Prefetch + RRF Fusion
+    must_conditions = []
+    if manufacturer_filter:
+        must_conditions.append(FieldCondition(key="manufacturer", match=MatchValue(value=manufacturer_filter)))
+    if component_filter and component_filter.lower() != "all":
+        must_conditions.append(FieldCondition(key="component", match=MatchValue(value=component_filter)))
+
+    qdrant_filter = Filter(must=must_conditions) if must_conditions else None
+
     response = client.query_points(
         collection_name=COLLECTION_NAME,
         prefetch=[
@@ -44,29 +54,59 @@ def hybrid_retrieve(query_text: str, top_k: int = 4) -> List[Dict[str, Any]]:
                     values=sparse_vec.values.tolist()
                 ),
                 using="text-sparse",
-                limit=10,
+                filter=qdrant_filter,
+                limit=15,
             ),
             models.Prefetch(
                 query=dense_vec.tolist(),
                 using="text-dense",
-                limit=10,
+                filter=qdrant_filter,
+                limit=15,
             ),
         ],
         query=models.FusionQuery(fusion=models.Fusion.RRF),
-        limit=top_k,
+        limit=top_k * 3,
     )
 
-    retrieved = []
+    seen_parent_keys = set()
+    parent_results = []
+
     for point in response.points:
         payload = point.payload or {}
-        retrieved.append({
-            "id": point.id,
-            "score": round(float(point.score), 4),
-            "document": payload.get("document", "Unknown Document"),
-            "product": payload.get("product", payload.get("document", "Hardware Manual")),
-            "page_number": payload.get("page_number", 1),
-            "content": payload.get("content", ""),
-            "section": payload.get("section", "General")
-        })
+        source_pdf = payload.get("source_pdf", payload.get("document", "Unknown Manual"))
+        page_num = payload.get("page_number", 1)
 
-    return retrieved
+        parent_key = f"{source_pdf}_p{page_num}"
+
+        if parent_key not in seen_parent_keys:
+            seen_parent_keys.add(parent_key)
+            
+            parent_context = payload.get("parent_context", payload.get("content", ""))
+            
+            parent_results.append({
+                "id": point.id,
+                "score": round(float(point.score), 4),
+                "source_pdf": source_pdf,
+                "document": source_pdf,
+                "manufacturer": payload.get("manufacturer", "Dell"),
+                "model": payload.get("model", source_pdf),
+                "document_type": payload.get("document_type", "Service Manual"),
+                "component": payload.get("component", "General Hardware"),
+                "safety_level": payload.get("safety_level", "user-safe"),
+                "page_number": page_num,
+                "section_title": payload.get("section_title", f"Page {page_num}"),
+                "pdf_path": payload.get("pdf_path", ""),
+                "parent_context": parent_context,
+                "content": parent_context,
+                "image_path": payload.get("image_path", f"/static/page_images/{source_pdf}/page_{page_num}.png"),
+                "matched_snippet": payload.get("content", ""),
+                "confidence": payload.get("confidence", "high")
+            })
+
+            if len(parent_results) >= top_k:
+                break
+
+    return parent_results
+
+def hybrid_retrieve(query_text: str, top_k: int = 4) -> List[Dict[str, Any]]:
+    return parent_child_retrieve(query_text, top_k=top_k)
